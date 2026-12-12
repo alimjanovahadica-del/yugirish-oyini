@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="en"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMjk2MzcyNzY2MTQyMzkxMjAyMiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzlhNjE3MDgzZDVmMWY4YjRfaW5kZXguaHRtbC00NzcifSwiZXhwIjoxNzk3MDgwMzk5LCJpYXQiOjE3OTcwNzY3OTksImFsZyI6IlJTMjU2In0.p2C0gFsLqfJzKwN3LCUZYS1zWtBXDB6lVRZp9UpIixGWbrKihLRc4HkMEUXIQOBpC92KIxCGC_Gmdi_ven1wQwaJ-moOyBteCtf6fu5cb9SQsIpRj7iinocgxHv6KkTmAc0BjvsGtY3N71rzGkhjlsXWV9K6icd-WjQ5HczXQICgJi-R6BHHb8_fcfDjxb3c99xE4IqNV5ztoY8P1eQ57yIG65LtqG1duyJpn5ECZyy1ef8jkB4cszMpHW1GMz4ErOtw0BgZFKchwznc2BqA1-pbYysE9FA5ynRlGVLIgufV19q5tSMZ76qNR3fOhk7_EbY70fwUKdIMR2b4suzodg","c_9a617083d5f1f8b4_index.html-477")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neon Hover Runner 3D</title>
+    <!-- Load Three.js r128 from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+    <style>
+        /* Import Orbitron & Rajdhani for futuristic arcade typography */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #060712;
+            color: #f8fafc;
+            font-family: 'Rajdhani', sans-serif;
+            touch-action: none;
+        }
+
+        /* Main flex column layout so controls stay outside the canvas and never overlap */
+        #app-wrapper {
+            display: flex;
+            flex-direction: column;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at 50% 20%, #111633 0%, #060712 75%);
+        }
+
+        /* Top HUD bar outside the canvas */
+        #hud-bar {
+            flex: 0 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 18px;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(9, 13, 28, 0.92) 100%);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+            z-index: 20;
+        }
+
+        .brand-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: clamp(0.95rem, 2.4vw, 1.35rem);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+        }
+
+        .stats-cluster {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            padding: 4px 12px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            min-width: 78px;
+        }
+
+        .stat-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #94a3b8;
+            line-height: 1.1;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+            font-weight: 700;
+            color: #38bdf8;
+            line-height: 1.25;
+        }
+
+        .stat-value.orb-val {
+            color: #f472b6;
+        }
+
+        .stat-value.best-val {
+            color: #a78bfa;
+        }
+
+        .stat-value.speed-val {
+            color: #34d399;
+        }
+
+        /* Arcade styled action buttons */
+        .arcade-btn {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #ffffff;
+            padding: 9px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(125, 211, 252, 0.55);
+            background: linear-gradient(135deg, #0284c7 0%, #7c3aed 100%);
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            cursor: pointer;
+            transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+        }
+
+        .arcade-btn:hover {
+            transform: translateY(-1px) scale(1.02);
+            box-shadow: 0 6px 22px rgba(139, 92, 246, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            filter: brightness(1.08);
+        }
+
+        .arcade-btn:active {
+            transform: translateY(1px) scale(0.97);
+        }
+
+        .arcade-btn.secondary {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.95) 100%);
+            border-color: rgba(148, 163, 184, 0.35);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 3D Canvas Container */
+        #canvas-stage {
+            position: relative;
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        canvas#game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        canvas#game-canvas:active {
+            cursor: grabbing;
+        }
+
+        /* Floating status banner inside stage (non-blocking) */
+        #status-toast {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #e2e8f0;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            pointer-events: none;
+            backdrop-filter: blur(6px);
+            transition: opacity 0.25s ease;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        /* Modal Overlay for Start & Game Over (replaces native alert/confirm) */
+        #overlay-modal {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(4, 6, 15, 0.72);
+            backdrop-filter: blur(7px);
+            z-index: 15;
+            transition: opacity 0.22s ease;
+        }
+
+        #overlay-modal.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .modal-card {
+            width: min(92vw, 460px);
+            padding: 26px 24px;
+            border-radius: 22px;
+            background: linear-gradient(160deg, rgba(17, 24, 48, 0.96) 0%, rgba(9, 13, 28, 0.98) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.45);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(56, 189, 248, 0.16);
+            text-align: center;
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: clamp(1.4rem, 4vw, 2rem);
+            letter-spacing: 0.06em;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .modal-subtitle {
+            font-size: 1rem;
+            color: #cbd5e1;
+            line-height: 1.45;
+            margin-bottom: 18px;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .control-item {
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+
+        .control-key {
+            display: inline-block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            color: #38bdf8;
+            background: rgba(2, 132, 199, 0.2);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 2px 6px;
+            border-radius: 6px;
+            margin-bottom: 4px;
+        }
+
+        .final-summary {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .summary-box span {
+            display: block;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+        }
+
+        .summary-box strong {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.25rem;
+            color: #38bdf8;
+        }
+
+        /* Bottom On-Screen Touch / Arcade Control Pad outside canvas */
+        #touch-pad-bar {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 16px;
+            background: linear-gradient(0deg, rgba(10, 14, 28, 0.97) 0%, rgba(15, 23, 42, 0.92) 100%);
+            border-top: 1px solid rgba(139, 92, 246, 0.28);
+            z-index: 20;
+        }
+
+        .move-pad {
+            display: flex;
+            gap: 10px;
+        }
+
+        .pad-btn {
+            min-width: 64px;
+            height: 52px;
+            padding: 0 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+            color: #f8fafc;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+        }
+
+        .pad-btn.active,
+        .pad-btn:active {
+            transform: scale(0.94);
+            background: linear-gradient(180deg, rgba(2, 132, 199, 0.85) 0%, rgba(124, 58, 237, 0.85) 100%);
+            border-color: #7dd3fc;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+        }
+
+        .jump-pad-btn {
+            min-width: 112px;
+            height: 52px;
+            padding: 0 20px;
+            border-radius: 14px;
+            border: 1px solid rgba(244, 114, 182, 0.65);
+            background: linear-gradient(135deg, rgba(192, 38, 211, 0.75) 0%, rgba(79, 70, 229, 0.85) 100%);
+            color: #ffffff;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            box-shadow: 0 4px 16px rgba(192, 38, 211, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            cursor: pointer;
+            transition: transform 0.08s ease, filter 0.12s ease;
+        }
+
+        .jump-pad-btn.active,
+        .jump-pad-btn:active {
+            transform: scale(0.94);
+            filter: brightness(1.2);
+        }
+
+        @media (max-width: 640px) {
+            #hud-bar {
+                padding: 8px 10px;
+                gap: 6px;
+            }
+            .stat-pill {
+                padding: 3px 8px;
+                min-width: 64px;
+            }
+            .arcade-btn {
+                padding: 8px 11px;
+                font-size: 0.7rem;
+            }
+            .pad-btn {
+                min-width: 54px;
+                height: 48px;
+                padding: 0 12px;
+                font-size: 0.85rem;
+            }
+            .jump-pad-btn {
+                min-width: 92px;
+                height: 48px;
+                font-size: 0.78rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Application root container -->
+    <div id="app-wrapper">
+        <!-- Top HUD Bar (outside canvas) -->
+        <header id="hud-bar">
+            <div class="brand-title">NEON HOVER RUNNER</div>
+
+            <div class="stats-cluster">
+                <div class="stat-pill">
+                    <span class="stat-label">Score</span>
+                    <span id="score-display" class="stat-value">0</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">Orbs</span>
+                    <span id="orbs-display" class="stat-value orb-val">0</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">Speed</span>
+                    <span id="speed-display" class="stat-value speed-val">1.0x</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-label">Best</span>
+                    <span id="best-display" class="stat-value best-val">0</span>
+                </div>
+                <button id="pause-btn" class="arcade-btn secondary" type="button" title="Pause or Resume">Pause</button>
+                <button id="restart-btn" class="arcade-btn" type="button" title="Restart Run">Restart</button>
+                <button id="zip-btn" class="arcade-btn secondary" type="button" title="Download as ZIP">ZIP</button>
+            </div>
+        </header>
+
+        <!-- 3D Viewport Stage -->
+        <main id="canvas-stage">
+            <canvas id="game-canvas" width="948" height="647"></canvas>
+
+            <div id="status-toast">Drag canvas to orbit camera • Dodge barriers • Grab orbs</div>
+
+            <!-- Start / Game Over Overlay Card -->
+            <div id="overlay-modal">
+                <div class="modal-card">
+                    <h1 id="modal-title" class="modal-title">NEON HOVER RUNNER</h1>
+                    <p id="modal-subtitle" class="modal-subtitle">
+                        3 ta yo‘lakli neon trassada yuguruvchi odamni boshqaring. Qizil to‘siqlardan o‘ting, past to‘siqlardan sakrab o‘ting va pushti energiya sharlarini yig‘ing!
+                    </p>
+
+                    <div id="controls-info" class="controls-grid">
+                        <div class="control-item">
+                            <span class="control-key">A / D or ← / →</span><br>
+                            Switch Lanes
+                        </div>
+                        <div class="control-item">
+                            <span class="control-key">SPACE / W / ↑</span><br>
+                            Hover Jump
+                        </div>
+                        <div class="control-item">
+                            <span class="control-key">Mouse Drag</span><br>
+                            Orbit Camera Angle
+                        </div>
+                        <div class="control-item">
+                            <span class="control-key">Swipe / Touch Pad</span><br>
+                            Mobile &amp; Touch Play
+                        </div>
+                    </div>
+
+                    <div id="gameover-summary" class="final-summary" style="display: none;">
+                        <div class="summary-box">
+                            <span>Score</span>
+                            <strong id="final-score">0</strong>
+                        </div>
+                        <div class="summary-box">
+                            <span>Orbs</span>
+                            <strong id="final-orbs">0</strong>
+                        </div>
+                        <div class="summary-box">
+                            <span>Best</span>
+                            <strong id="final-best">0</strong>
+                        </div>
+                    </div>
+
+                    <button id="start-action-btn" class="arcade-btn" style="width: 100%; padding: 13px 20px; font-size: 0.95rem;" type="button">
+                        Yugurishni Boshlash
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom On-Screen Touch / Arcade Control Pad (outside canvas) -->
+        <footer id="touch-pad-bar">
+            <div class="move-pad">
+                <button id="btn-left" class="pad-btn" type="button" aria-label="Chapga">◀ CHAP</button>
+                <button id="btn-right" class="pad-btn" type="button" aria-label="O‘ngga">O‘NG ▶</button>
+            </div>
+            <button id="btn-jump" class="jump-pad-btn" type="button" aria-label="Saklash">▲ SAKRASH</button>
+        </footer>
+    </div>
+
+    <script>
+        /**
+         * Neon Hover Runner 3D
+         * Self-contained 3D arcade runner using Three.js (r128).
+         * Features:
+         * - 3-lane glowing neon track with scrolling grid/chevrons and side pylons
+         * - Player hover-cube with tilt, thruster glow, jump physics, and collision particles
+         * - Obstacles (tall red/orange blocks & low laser/hover barriers) and spinning energy orbs
+         * - Score tracking, orb bonus points, progressive speed scaling, localStorage best score
+         * - Keyboard (WASD / Arrow keys / Space / P / R), on-screen touch buttons, swipe gestures, and mouse camera orbit
+         */
+        (function () {
+            'use strict';
+
+            // --- Configuration Constants ---
+            const LANE_WIDTH = 3.0;
+            const LANES = [-LANE_WIDTH, 0, LANE_WIDTH];
+            // Human runner proportions (feet rest at y = 0 when grounded)
+            const RUNNER_HEIGHT = 1.85;
+            const RUNNER_RADIUS = 0.36;
+            const GRAVITY = -38.0;
+            const JUMP_VELOCITY = 14.5;
+            const BASE_SPEED = 22.0;
+            const MAX_SPEED = 54.0;
+            const SPEED_GAIN_PER_SEC = 0.45;
+            const TRACK_SEGMENT_LENGTH = 24;
+            const TRACK_SEGMENT_COUNT = 12;
+            const SPAWN_Z = -195;
+            const DESPAWN_Z = 18;
+            const STORAGE_BEST_KEY = 'neon_hover_runner_best_v1';
+
+            // --- DOM References ---
+            const stageEl = document.getElementById('canvas-stage');
+            const canvasEl = document.getElementById('game-canvas');
+            const scoreEl = document.getElementById('score-display');
+            const orbsEl = document.getElementById('orbs-display');
+            const speedEl = document.getElementById('speed-display');
+            const bestEl = document.getElementById('best-display');
+            const statusToastEl = document.getElementById('status-toast');
+
+            const modalEl = document.getElementById('overlay-modal');
+            const modalTitleEl = document.getElementById('modal-title');
+            const modalSubtitleEl = document.getElementById('modal-subtitle');
+            const controlsInfoEl = document.getElementById('controls-info');
+            const gameoverSummaryEl = document.getElementById('gameover-summary');
+            const finalScoreEl = document.getElementById('final-score');
+            const finalOrbsEl = document.getElementById('final-orbs');
+            const finalBestEl = document.getElementById('final-best');
+            const startActionBtn = document.getElementById('start-action-btn');
+
+            const pauseBtn = document.getElementById('pause-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const zipBtn = document.getElementById('zip-btn');
+            const btnLeft = document.getElementById('btn-left');
+            const btnRight = document.getElementById('btn-right');
+            const btnJump = document.getElementById('btn-jump');
+
+            // --- Game State ---
+            const state = {
+                mode: 'MENU', // 'MENU' | 'PLAYING' | 'PAUSED' | 'GAMEOVER'
+                laneIndex: 1, // 0 = left, 1 = center, 2 = right
+                playerY: 0, // Feet elevation above the track deck (0 = grounded)
+                velocityY: 0,
+                isGrounded: true,
+                runCyclePhase: 0,
+                landingSquash: 0,
+                score: 0,
+                orbs: 0,
+                bestScore: 0,
+                speed: BASE_SPEED,
+                distance: 0,
+                nextSpawnZ: -55,
+                // Camera orbit offsets controlled by user mouse drag
+                camYaw: 0,
+                camPitch: 0.34,
+                camDistance: 10.5,
+                isDraggingCamera: false,
+                dragLastX: 0,
+                dragLastY: 0,
+                // Touch swipe tracking
+                touchStartX: 0,
+                touchStartY: 0,
+                touchSwipeHandled: false,
+                // Screen shake intensity on hit
+                shakeTime: 0
+            };
+
+            // Load persisted best score safely
+            try {
+                const savedBest = localStorage.getItem(STORAGE_BEST_KEY);
+                if (savedBest !== null) {
+                    const parsed = parseInt(savedBest, 10);
+                    if (!Number.isNaN(parsed) && parsed >= 0) {
+                        state.bestScore = parsed;
+                    }
+                }
+            } catch (err) {
+                // Ignore storage access errors in restricted contexts
+            }
+
+            // --- Three.js Scene Setup ---
+            let scene, camera, renderer;
+            let playerGroup, runnerRig, shadowDisc;
+            const trackSegments = [];
+            const obstacles = [];
+            const energyOrbs = [];
+            const particles = [];
+
+            // Reusable geometries & materials for smooth performance
+            const sharedGeos = {
+                tallObstacle: new THREE.BoxGeometry(2.15, 2.3, 2.1),
+                lowObstacle: new THREE.BoxGeometry(2.25, 0.95, 1.3),
+                orbCore: new THREE.OctahedronGeometry(0.55, 1),
+                orbRing: new THREE.TorusGeometry(0.82, 0.07, 8, 24),
+                particle: new THREE.BoxGeometry(0.24, 0.24, 0.24)
+            };
+
+            const sharedMats = {
+                tallObstacle: new THREE.MeshStandardMaterial({
+                    color: 0xff2a55,
+                    emissive: 0x990f2b,
+                    emissiveIntensity: 0.75,
+                    roughness: 0.25,
+                    metalness: 0.65
+                }),
+                lowObstacle: new THREE.MeshStandardMaterial({
+                    color: 0xff7b00,
+                    emissive: 0x9a3412,
+                    emissiveIntensity: 0.75,
+                    roughness: 0.25,
+                    metalness: 0.6
+                }),
+                orbCore: new THREE.MeshStandardMaterial({
+                    color: 0xf472b6,
+                    emissive: 0xdb2777,
+                    emissiveIntensity: 0.9,
+                    roughness: 0.15,
+                    metalness: 0.3
+                }),
+                orbRing: new THREE.MeshBasicMaterial({
+                    color: 0x38bdf8
+                })
+            };
+
+            /**
+             * Builds a stylized articulated 3D human runner with head, visor, hair,
+             * torso jacket, shoulder/elbow arm joints, hip/knee leg joints, and neon accents.
+             */
+            function buildPlayer() {
+                playerGroup = new THREE.Group();
+                playerGroup.position.set(LANES[state.laneIndex], state.playerY, 0);
+
+                // Root rig inside playerGroup allows vertical bobbing, forward lean, and landing squash
+                runnerRig = new THREE.Group();
+                playerGroup.add(runnerRig);
+
+                // Shared materials for the stylized human runner
+                const skinMat = new THREE.MeshStandardMaterial({
+                    color: 0xf1c27d,
+                    roughness: 0.45,
+                    metalness: 0.05
+                });
+                const hairMat = new THREE.MeshStandardMaterial({
+                    color: 0x1e1b4b,
+                    roughness: 0.5,
+                    metalness: 0.2
+                });
+                const visorMat = new THREE.MeshBasicMaterial({
+                    color: 0x38bdf8
+                });
+                const jacketMat = new THREE.MeshStandardMaterial({
+                    color: 0x1d4ed8,
+                    emissive: 0x1e1b4b,
+                    emissiveIntensity: 0.35,
+                    roughness: 0.3,
+                    metalness: 0.45
+                });
+                const trimMat = new THREE.MeshBasicMaterial({
+                    color: 0xf472b6
+                });
+                const pantsMat = new THREE.MeshStandardMaterial({
+                    color: 0x0f172a,
+                    roughness: 0.45,
+                    metalness: 0.35
+                });
+                const shoeMat = new THREE.MeshStandardMaterial({
+                    color: 0x22d3ee,
+                    emissive: 0x0284c7,
+                    emissiveIntensity: 0.5,
+                    roughness: 0.25,
+                    metalness: 0.5
+                });
+
+                // --- Pelvis / Hips anchor at y = 0.92 ---
+                const pelvisPivot = new THREE.Group();
+                pelvisPivot.position.set(0, 0.92, 0);
+                runnerRig.add(pelvisPivot);
+                runnerRig.userData.pelvisPivot = pelvisPivot;
+
+                // --- Torso / Jacket ---
+                const torsoPivot = new THREE.Group();
+                pelvisPivot.add(torsoPivot);
+                runnerRig.userData.torsoPivot = torsoPivot;
+
+                const torsoGeo = new THREE.BoxGeometry(0.56, 0.62, 0.32);
+                const torsoMesh = new THREE.Mesh(torsoGeo, jacketMat);
+                torsoMesh.position.set(0, 0.31, 0);
+                torsoMesh.castShadow = true;
+                torsoPivot.add(torsoMesh);
+
+                // Neon chest stripe accent
+                const stripeGeo = new THREE.BoxGeometry(0.58, 0.08, 0.34);
+                const stripeMesh = new THREE.Mesh(stripeGeo, trimMat);
+                stripeMesh.position.set(0, 0.42, 0);
+                torsoPivot.add(stripeMesh);
+
+                // --- Head, Hair, and Glowing Visor ---
+                const headPivot = new THREE.Group();
+                headPivot.position.set(0, 0.68, 0);
+                torsoPivot.add(headPivot);
+                runnerRig.userData.headPivot = headPivot;
+
+                const headGeo = new THREE.BoxGeometry(0.38, 0.38, 0.38);
+                const headMesh = new THREE.Mesh(headGeo, skinMat);
+                headMesh.position.set(0, 0.19, 0);
+                headMesh.castShadow = true;
+                headPivot.add(headMesh);
+
+                // Stylized hair cap on top and back of head (runner faces -Z forward down track)
+                const hairTopGeo = new THREE.BoxGeometry(0.41, 0.13, 0.41);
+                const hairTopMesh = new THREE.Mesh(hairTopGeo, hairMat);
+                hairTopMesh.position.set(0, 0.36, 0.01);
+                hairTopMesh.castShadow = true;
+                headPivot.add(hairTopMesh);
+
+                const hairBackGeo = new THREE.BoxGeometry(0.4, 0.24, 0.12);
+                const hairBackMesh = new THREE.Mesh(hairBackGeo, hairMat);
+                hairBackMesh.position.set(0, 0.23, 0.16);
+                headPivot.add(hairBackMesh);
+
+                // Futuristic neon visor on front (-Z) of head
+                const visorGeo = new THREE.BoxGeometry(0.36, 0.11, 0.06);
+                const visorMesh = new THREE.Mesh(visorGeo, visorMat);
+                visorMesh.position.set(0, 0.21, -0.19);
+                headPivot.add(visorMesh);
+
+                // --- Helper to build an articulated arm (shoulder -> upper arm -> elbow -> forearm) ---
+                function createArm(sideSign) {
+                    const shoulderPivot = new THREE.Group();
+                    shoulderPivot.position.set(sideSign * 0.37, 0.54, 0);
+                    torsoPivot.add(shoulderPivot);
+
+                    const upperArmGeo = new THREE.BoxGeometry(0.16, 0.28, 0.16);
+                    const upperArmMesh = new THREE.Mesh(upperArmGeo, jacketMat);
+                    upperArmMesh.position.set(0, -0.14, 0);
+                    upperArmMesh.castShadow = true;
+                    shoulderPivot.add(upperArmMesh);
+
+                    const elbowPivot = new THREE.Group();
+                    elbowPivot.position.set(0, -0.28, 0);
+                    shoulderPivot.add(elbowPivot);
+
+                    const forearmGeo = new THREE.BoxGeometry(0.14, 0.26, 0.14);
+                    const forearmMesh = new THREE.Mesh(forearmGeo, skinMat);
+                    forearmMesh.position.set(0, -0.13, 0);
+                    forearmMesh.castShadow = true;
+                    elbowPivot.add(forearmMesh);
+
+                    const handGeo = new THREE.BoxGeometry(0.15, 0.12, 0.15);
+                    const handMesh = new THREE.Mesh(handGeo, trimMat);
+                    handMesh.position.set(0, -0.28, 0);
+                    elbowPivot.add(handMesh);
+
+                    return { shoulderPivot, elbowPivot };
+                }
+
+                // --- Helper to build an articulated leg (hip -> thigh -> knee -> shin -> shoe) ---
+                function createLeg(sideSign) {
+                    const hipPivot = new THREE.Group();
+                    hipPivot.position.set(sideSign * 0.16, -0.02, 0);
+                    pelvisPivot.add(hipPivot);
+
+                    const thighGeo = new THREE.BoxGeometry(0.2, 0.42, 0.2);
+                    const thighMesh = new THREE.Mesh(thighGeo, pantsMat);
+                    thighMesh.position.set(0, -0.21, 0);
+                    thighMesh.castShadow = true;
+                    hipPivot.add(thighMesh);
+
+                    const kneePivot = new THREE.Group();
+                    kneePivot.position.set(0, -0.42, 0);
+                    hipPivot.add(kneePivot);
+
+                    const shinGeo = new THREE.BoxGeometry(0.17, 0.38, 0.17);
+                    const shinMesh = new THREE.Mesh(shinGeo, pantsMat);
+                    shinMesh.position.set(0, -0.19, 0);
+                    shinMesh.castShadow = true;
+                    kneePivot.add(shinMesh);
+
+                    // Shoe extends slightly forward (-Z) for realistic foot strike
+                    const shoeGeo = new THREE.BoxGeometry(0.2, 0.12, 0.32);
+                    const shoeMesh = new THREE.Mesh(shoeGeo, shoeMat);
+                    shoeMesh.position.set(0, -0.42, -0.06);
+                    shoeMesh.castShadow = true;
+                    kneePivot.add(shoeMesh);
+
+                    return { hipPivot, kneePivot };
+                }
+
+                runnerRig.userData.leftArm = createArm(-1);
+                runnerRig.userData.rightArm = createArm(1);
+                runnerRig.userData.leftLeg = createLeg(-1);
+                runnerRig.userData.rightLeg = createLeg(1);
+
+                scene.add(playerGroup);
+
+                // Grounded shadow indicator so jumping alignment over obstacles is crystal clear
+                const shadowGeo = new THREE.CircleGeometry(0.58, 24);
+                const shadowMat = new THREE.MeshBasicMaterial({
+                    color: 0x000000,
+                    transparent: true,
+                    opacity: 0.55,
+                    depthWrite: false
+                });
+                shadowDisc = new THREE.Mesh(shadowGeo, shadowMat);
+                shadowDisc.rotation.x = -Math.PI / 2;
+                shadowDisc.position.set(LANES[state.laneIndex], 0.03, 0);
+                scene.add(shadowDisc);
+            }
+
+            /**
+             * Builds a single glowing 3-lane track segment with neon lane dividers and side pylons.
+             */
+            function createTrackSegment(index) {
+                const seg = new THREE.Group();
+                seg.position.set(0, 0, -index * TRACK_SEGMENT_LENGTH);
+
+                const roadWidth = LANE_WIDTH * 3 + 2.4;
+                const roadGeo = new THREE.BoxGeometry(roadWidth, 0.4, TRACK_SEGMENT_LENGTH);
+                const roadMat = new THREE.MeshStandardMaterial({
+                    color: 0x0b1024,
+                    roughness: 0.35,
+                    metalness: 0.7
+                });
+                const roadMesh = new THREE.Mesh(roadGeo, roadMat);
+                roadMesh.position.set(0, -0.2, 0);
+                roadMesh.receiveShadow = true;
+                seg.add(roadMesh);
+
+                // Lane divider strips along the track
+                const dividerGeo = new THREE.BoxGeometry(0.12, 0.05, TRACK_SEGMENT_LENGTH * 0.86);
+                const dividerMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+                [-LANE_WIDTH * 0.5, LANE_WIDTH * 0.5].forEach((xPos) => {
+                    const divMesh = new THREE.Mesh(dividerGeo, dividerMat);
+                    divMesh.position.set(xPos, 0.02, 0);
+                    seg.add(divMesh);
+                });
+
+                // Outer neon edge rails
+                const railGeo = new THREE.BoxGeometry(0.2, 0.16, TRACK_SEGMENT_LENGTH);
+                const railMat = new THREE.MeshBasicMaterial({ color: 0xc084fc });
+                [-roadWidth * 0.5, roadWidth * 0.5].forEach((xPos) => {
+                    const railMesh = new THREE.Mesh(railGeo, railMat);
+                    railMesh.position.set(xPos, 0.08, 0);
+                    seg.add(railMesh);
+                });
+
+                // Decorative side pillars on alternating segments
+                if (index % 2 === 0) {
+                    const pylonGeo = new THREE.BoxGeometry(0.5, 4.2, 0.5);
+                    const pylonMat = new THREE.MeshStandardMaterial({
+                        color: 0x1e293b,
+                        emissive: 0x4c1d95,
+                        emissiveIntensity: 0.5,
+                        roughness: 0.3,
+                        metalness: 0.7
+                    });
+                    [-roadWidth * 0.5 - 1.2, roadWidth * 0.5 + 1.2].forEach((xPos) => {
+                        const pylon = new THREE.Mesh(pylonGeo, pylonMat);
+                        pylon.position.set(xPos, 2.0, 0);
+                        seg.add(pylon);
+                    });
+                }
+
+                return seg;
+            }
+
+            /**
+             * Initializes the Three.js scene, camera, renderer, lighting, track, and runner.
+             */
+            function initThree() {
+                const width = Math.max(stageEl.clientWidth, 1);
+                const height = Math.max(stageEl.clientHeight, 1);
+
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x060712);
+                scene.fog = new THREE.FogExp2(0x060712, 0.0085);
+
+                camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 260);
+                camera.position.set(0, 4.2, 10.5);
+
+                renderer = new THREE.WebGLRenderer({
+                    canvas: canvasEl,
+                    antialias: true,
+                    powerPreference: 'high-performance'
+                });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                renderer.setSize(width, height, false);
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+                // Three-point style arcade lighting
+                const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x1e1b4b, 1.1);
+                scene.add(hemiLight);
+
+                const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
+                dirLight.position.set(8, 18, 12);
+                dirLight.castShadow = true;
+                dirLight.shadow.mapSize.width = 1024;
+                dirLight.shadow.mapSize.height = 1024;
+                dirLight.shadow.camera.near = 1;
+                dirLight.shadow.camera.far = 70;
+                const d = 18;
+                dirLight.shadow.camera.left = -d;
+                dirLight.shadow.camera.right = d;
+                dirLight.shadow.camera.top = d;
+                dirLight.shadow.camera.bottom = -d;
+                scene.add(dirLight);
+
+                const rimLight = new THREE.PointLight(0xf472b6, 1.4, 35);
+                rimLight.position.set(0, 5, -8);
+                scene.add(rimLight);
+
+                // Build scrolling 3-lane track segments
+                for (let i = 0; i < TRACK_SEGMENT_COUNT; i++) {
+                    const seg = createTrackSegment(i);
+                    trackSegments.push(seg);
+                    scene.add(seg);
+                }
+
+                buildPlayer();
+                buildAmbientStars();
+                animateRunnerPose(0.016, 0, false);
+                updateHud();
+            }
+
+            /**
+             * Applies procedural running, jumping, landing, and lane-banking poses to the human rig.
+             * Note: In Three.js right-handed coordinates, rotating around +X by a negative angle swings -Z forward.
+             */
+            function animateRunnerPose(dt, lateralVel, isActiveRun) {
+                const {
+                    pelvisPivot,
+                    torsoPivot,
+                    headPivot,
+                    leftArm,
+                    rightArm,
+                    leftLeg,
+                    rightLeg
+                } = runnerRig.userData;
+
+                // Decay landing squash smoothly
+                state.landingSquash = Math.max(0, state.landingSquash - dt * 5.5);
+
+                const speedFactor = state.speed / BASE_SPEED;
+                const cycleFreq = (isActiveRun ? 11.5 : 4.5) * Math.max(0.85, speedFactor);
+                state.runCyclePhase += dt * cycleFreq;
+                const phase = state.runCyclePhase;
+
+                // Lane-change banking/lean around Z axis
+                const targetBankZ = THREE.MathUtils.clamp(-lateralVel * 0.032, -0.28, 0.28);
+                playerGroup.rotation.z += (targetBankZ - playerGroup.rotation.z) * Math.min(1, dt * 14);
+
+                // Subtle torso twist and forward sprint lean
+                const baseLeanX = isActiveRun ? -0.18 - (speedFactor - 1) * 0.08 : -0.05;
+                const squashScaleY = 1 - state.landingSquash * 0.14;
+                const squashScaleXZ = 1 + state.landingSquash * 0.09;
+                runnerRig.scale.set(squashScaleXZ, squashScaleY, squashScaleXZ);
+
+                if (!state.isGrounded) {
+                    // Airborne jump pose: lead knee/arm raised, trail leg extended back
+                    const airtimeLean = THREE.MathUtils.clamp(-state.velocityY * 0.015, -0.32, 0.25);
+                    torsoPivot.rotation.x = -0.16 + airtimeLean;
+                    torsoPivot.rotation.y = 0;
+                    pelvisPivot.position.y = 0.96;
+
+                    leftLeg.hipPivot.rotation.x = -0.85;
+                    leftLeg.kneePivot.rotation.x = 1.15;
+
+                    rightLeg.hipPivot.rotation.x = 0.45;
+                    rightLeg.kneePivot.rotation.x = 0.35;
+
+                    leftArm.shoulderPivot.rotation.x = 0.65;
+                    leftArm.elbowPivot.rotation.x = -0.75;
+
+                    rightArm.shoulderPivot.rotation.x = -0.75;
+                    rightArm.elbowPivot.rotation.x = -0.9;
+
+                    headPivot.rotation.x = 0.12;
+                    return;
+                }
+
+                // Grounded running cycle
+                const sinP = Math.sin(phase);
+                const cosP = Math.cos(phase);
+                const bobAmount = isActiveRun ? Math.abs(cosP) * 0.09 : Math.sin(phase * 0.5) * 0.03;
+
+                pelvisPivot.position.y = 0.92 + bobAmount - state.landingSquash * 0.08;
+                torsoPivot.rotation.x = baseLeanX - state.landingSquash * 0.15;
+                torsoPivot.rotation.y = sinP * 0.12;
+                headPivot.rotation.x = -baseLeanX * 0.65;
+                headPivot.rotation.y = -sinP * 0.08;
+
+                // Opposite leg/arm swing for natural human gait
+                const strideAmp = isActiveRun ? 0.92 + (speedFactor - 1) * 0.18 : 0.25;
+                leftLeg.hipPivot.rotation.x = sinP * strideAmp;
+                rightLeg.hipPivot.rotation.x = -sinP * strideAmp;
+
+                // Knee bends predominantly when swinging forward/upward
+                leftLeg.kneePivot.rotation.x = Math.max(0, -cosP) * 1.15 + 0.08;
+                rightLeg.kneePivot.rotation.x = Math.max(0, cosP) * 1.15 + 0.08;
+
+                // Arms swing opposite to legs with natural elbow flexion
+                const armAmp = isActiveRun ? 0.78 + (speedFactor - 1) * 0.12 : 0.2;
+                leftArm.shoulderPivot.rotation.x = -sinP * armAmp;
+                rightArm.shoulderPivot.rotation.x = sinP * armAmp;
+
+                leftArm.elbowPivot.rotation.x = -0.55 - Math.max(0, -sinP) * 0.55;
+                rightArm.elbowPivot.rotation.x = -0.55 - Math.max(0, sinP) * 0.55;
+            }
+
+            /**
+             * Adds ambient star/data particles around the track for depth perception.
+             */
+            function buildAmbientStars() {
+                const count = 260;
+                const positions = new Float32Array(count * 3);
+                for (let i = 0; i < count; i++) {
+                    const side = i % 2 === 0 ? -1 : 1;
+                    positions[i * 3] = side * (10 + Math.random() * 55);
+                    positions[i * 3 + 1] = -4 + Math.random() * 28;
+                    positions[i * 3 + 2] = -Math.random() * 220;
+                }
+                const starGeo = new THREE.BufferGeometry();
+                starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                const starMat = new THREE.PointsMaterial({
+                    color: 0x93c5fd,
+                    size: 0.45,
+                    transparent: true,
+                    opacity: 0.7
+                });
+                const points = new THREE.Points(starGeo, starMat);
+                scene.add(points);
+            }
+
+            /**
+             * Spawns a pattern of obstacles and energy orbs at the given Z coordinate.
+             */
+            function spawnRow(zPos) {
+                // Choose 1 or 2 lanes to block so there is always a fair path
+                const availableLanes = [0, 1, 2];
+                const blockCount = state.speed > 34 && Math.random() < 0.35 ? 2 : 1;
+                const blockedLanes = [];
+
+                for (let i = 0; i < blockCount; i++) {
+                    const idx = Math.floor(Math.random() * availableLanes.length);
+                    blockedLanes.push(availableLanes.splice(idx, 1)[0]);
+                }
+
+                blockedLanes.forEach((laneIdx) => {
+                    const isLowBarrier = Math.random() < 0.38;
+                    const mesh = new THREE.Mesh(
+                        isLowBarrier ? sharedGeos.lowObstacle : sharedGeos.tallObstacle,
+                        isLowBarrier ? sharedMats.lowObstacle : sharedMats.tallObstacle
+                    );
+                    const height = isLowBarrier ? 0.95 : 2.3;
+                    mesh.position.set(LANES[laneIdx], height * 0.5, zPos);
+                    mesh.castShadow = true;
+                    mesh.receiveShadow = true;
+                    scene.add(mesh);
+
+                    obstacles.push({
+                        mesh: mesh,
+                        laneIndex: laneIdx,
+                        width: isLowBarrier ? 2.1 : 2.0,
+                        height: height,
+                        depth: isLowBarrier ? 1.2 : 2.0,
+                        passed: false
+                    });
+                });
+
+                // Spawn an energy orb in one of the open lanes (sometimes slightly elevated)
+                if (availableLanes.length > 0 && Math.random() < 0.82) {
+                    const orbLane = availableLanes[Math.floor(Math.random() * availableLanes.length)];
+                    const elevated = Math.random() < 0.3;
+                    const orbGroup = new THREE.Group();
+                    orbGroup.position.set(LANES[orbLane], elevated ? 2.1 : 1.0, zPos - 2.5);
+
+                    const core = new THREE.Mesh(sharedGeos.orbCore, sharedMats.orbCore);
+                    const ring = new THREE.Mesh(sharedGeos.orbRing, sharedMats.orbRing);
+                    orbGroup.add(core, ring);
+                    scene.add(orbGroup);
+
+                    energyOrbs.push({
+                        group: orbGroup,
+                        ring: ring,
+                        laneIndex: orbLane,
+                        baseY: orbGroup.position.y,
+                        phase: Math.random() * Math.PI * 2,
+                        collected: false
+                    });
+                }
+            }
+
+            /**
+             * Spawns burst particles at a world location for orb pickups or collisions.
+             */
+            function spawnBurst(x, y, z, colorHex, count = 14) {
+                const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+                for (let i = 0; i < count; i++) {
+                    const mesh = new THREE.Mesh(sharedGeos.particle, mat);
+                    mesh.position.set(x, y, z);
+                    scene.add(mesh);
+
+                    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+                    const speed = 3 + Math.random() * 7;
+                    particles.push({
+                        mesh: mesh,
+                        vx: Math.cos(angle) * speed,
+                        vy: 2 + Math.random() * 6,
+                        vz: Math.sin(angle) * speed,
+                        life: 0.45 + Math.random() * 0.25
+                    });
+                }
+            }
+
+            /**
+             * Clears all active obstacles, orbs, and particles from the scene.
+             */
+            function clearDynamicEntities() {
+                obstacles.forEach((ob) => scene.remove(ob.mesh));
+                obstacles.length = 0;
+
+                energyOrbs.forEach((orb) => scene.remove(orb.group));
+                energyOrbs.length = 0;
+
+                particles.forEach((pt) => scene.remove(pt.mesh));
+                particles.length = 0;
+            }
+
+            /**
+             * Resets and starts a fresh gameplay run.
+             */
+            function startNewGame() {
+                clearDynamicEntities();
+
+                state.mode = 'PLAYING';
+                state.laneIndex = 1;
+                state.playerY = 0;
+                state.velocityY = 0;
+                state.isGrounded = true;
+                state.landingSquash = 0;
+                state.score = 0;
+                state.orbs = 0;
+                state.speed = BASE_SPEED;
+                state.distance = 0;
+                state.nextSpawnZ = -55;
+                state.shakeTime = 0;
+
+                playerGroup.position.set(LANES[state.laneIndex], state.playerY, 0);
+                playerGroup.rotation.set(0, 0, 0);
+                animateRunnerPose(0.016, 0, true);
+                shadowDisc.position.set(LANES[state.laneIndex], 0.03, 0);
+
+                // Pre-populate upcoming track obstacles & orbs
+                for (let z = -55; z >= SPAWN_Z; z -= 18) {
+                    spawnRow(z);
+                    state.nextSpawnZ = z - 18;
+                }
+
+                modalEl.classList.add('hidden');
+                pauseBtn.textContent = 'Pauza';
+                statusToastEl.textContent = 'To‘siqlardan o‘ting • Sharlarni yig‘ing • Kamerani burish uchun suring';
+                updateHud();
+            }
+
+            /**
+             * Toggles pause/resume state during active gameplay.
+             */
+            function togglePause() {
+                if (state.mode === 'PLAYING') {
+                    state.mode = 'PAUSED';
+                    pauseBtn.textContent = 'Davom';
+                    modalTitleEl.textContent = 'O‘YIN TO‘XTATILDI';
+                    modalSubtitleEl.textContent = 'Yuguruvchi kutish rejimida. Davom etishga tayyormisiz?';
+                    controlsInfoEl.style.display = 'grid';
+                    gameoverSummaryEl.style.display = 'none';
+                    startActionBtn.textContent = 'Davom Etish';
+                    modalEl.classList.remove('hidden');
+                } else if (state.mode === 'PAUSED') {
+                    state.mode = 'PLAYING';
+                    pauseBtn.textContent = 'Pauza';
+                    modalEl.classList.add('hidden');
+                }
+            }
+
+            /**
+             * Handles collision and transitions to Game Over state.
+             */
+            function triggerGameOver() {
+                state.mode = 'GAMEOVER';
+                state.shakeTime = 0.35;
+
+                spawnBurst(
+                    playerGroup.position.x,
+                    playerGroup.position.y + RUNNER_HEIGHT * 0.55,
+                    playerGroup.position.z,
+                    0xff2a55,
+                    24
+                );
+
+                const finalScoreInt = Math.floor(state.score);
+                if (finalScoreInt > state.bestScore) {
+                    state.bestScore = finalScoreInt;
+                    try {
+                        localStorage.setItem(STORAGE_BEST_KEY, String(state.bestScore));
+                    } catch (err) {
+                        // Ignore storage errors
+                    }
+                }
+
+                updateHud();
+
+                modalTitleEl.textContent = 'TO‘SIQQA URILDI';
+                modalSubtitleEl.textContent = 'Yuguruvchi to‘siqqa urildi! Yana bir urinish uchun qayta boshlang.';
+                controlsInfoEl.style.display = 'none';
+                gameoverSummaryEl.style.display = 'flex';
+                finalScoreEl.textContent = String(finalScoreInt);
+                finalOrbsEl.textContent = String(state.orbs);
+                finalBestEl.textContent = String(state.bestScore);
+                startActionBtn.textContent = 'Qayta Boshlash';
+                pauseBtn.textContent = 'Pauza';
+                modalEl.classList.remove('hidden');
+            }
+
+            /**
+             * Moves player one lane left (-1) or right (+1).
+             */
+            function shiftLane(delta) {
+                if (state.mode !== 'PLAYING') return;
+                const next = Math.max(0, Math.min(2, state.laneIndex + delta));
+                state.laneIndex = next;
+            }
+
+            /**
+             * Triggers a hover jump if grounded.
+             */
+            function triggerJump() {
+                if (state.mode !== 'PLAYING') return;
+                if (state.isGrounded) {
+                    state.velocityY = JUMP_VELOCITY;
+                    state.isGrounded = false;
+                }
+            }
+
+            /**
+             * Updates HUD counters.
+             */
+            function updateHud() {
+                scoreEl.textContent = String(Math.floor(state.score));
+                orbsEl.textContent = String(state.orbs);
+                bestEl.textContent = String(state.bestScore);
+                const multiplier = (state.speed / BASE_SPEED).toFixed(1);
+                speedEl.textContent = multiplier + 'x';
+            }
+
+            /**
+             * Updates gameplay physics, scrolling track, obstacles, orbs, and camera.
+             */
+            function updateSimulation(dt) {
+                // Smoothly interpolate speed progression while playing
+                if (state.mode === 'PLAYING') {
+                    state.speed = Math.min(MAX_SPEED, state.speed + SPEED_GAIN_PER_SEC * dt);
+                    state.distance += state.speed * dt;
+                    state.score += state.speed * dt * 1.4;
+
+                    // Scroll track segments seamlessly
+                    const totalTrackSpan = TRACK_SEGMENT_LENGTH * TRACK_SEGMENT_COUNT;
+                    for (let i = 0; i < trackSegments.length; i++) {
+                        const seg = trackSegments[i];
+                        seg.position.z += state.speed * dt;
+                        if (seg.position.z > TRACK_SEGMENT_LENGTH) {
+                            seg.position.z -= totalTrackSpan;
+                        }
+                    }
+
+                    // Horizontal smooth lane interpolation
+                    const targetX = LANES[state.laneIndex];
+                    const prevX = playerGroup.position.x;
+                    playerGroup.position.x += (targetX - playerGroup.position.x) * Math.min(1, dt * 16);
+                    const lateralVel = (playerGroup.position.x - prevX) / Math.max(dt, 0.001);
+
+                    // Vertical jump & gravity physics (playerY is feet elevation above ground y = 0)
+                    if (!state.isGrounded) {
+                        state.velocityY += GRAVITY * dt;
+                        state.playerY += state.velocityY * dt;
+
+                        if (state.playerY <= 0) {
+                            state.playerY = 0;
+                            state.velocityY = 0;
+                            state.isGrounded = true;
+                            state.landingSquash = 1.0;
+                        }
+                    }
+
+                    playerGroup.position.y = state.playerY;
+
+                    // Animate articulated 3D human runner
+                    animateRunnerPose(dt, lateralVel, true);
+
+                    // Keep ground shadow aligned under runner on deck
+                    shadowDisc.position.x = playerGroup.position.x;
+                    const heightRatio = Math.max(0.25, 1 - state.playerY / 7);
+                    shadowDisc.scale.setScalar(heightRatio);
+                    shadowDisc.material.opacity = 0.55 * heightRatio;
+
+                    // Advance spawn cursor and spawn new rows ahead
+                    state.nextSpawnZ += state.speed * dt;
+                    while (state.nextSpawnZ >= SPAWN_Z) {
+                        spawnRow(SPAWN_Z);
+                        // Dynamic spacing that tightens gently as speed increases
+                        const gap = Math.max(13.5, 19.5 - (state.speed - BASE_SPEED) * 0.14);
+                        state.nextSpawnZ -= gap;
+                    }
+
+                    // Human runner bounding box in world coordinates (feet at playerY, top at playerY + RUNNER_HEIGHT)
+                    const px = playerGroup.position.x;
+                    const pCenterY = state.playerY + RUNNER_HEIGHT * 0.5;
+                    const pz = playerGroup.position.z;
+                    const pHalfW = RUNNER_RADIUS;
+                    const pHalfH = RUNNER_HEIGHT * 0.46;
+                    const pHalfD = RUNNER_RADIUS;
+
+                    // Update obstacles and check collisions
+                    for (let i = obstacles.length - 1; i >= 0; i--) {
+                        const ob = obstacles[i];
+                        ob.mesh.position.z += state.speed * dt;
+
+                        const ox = ob.mesh.position.x;
+                        const oy = ob.mesh.position.y;
+                        const oz = ob.mesh.position.z;
+                        const oHalfW = ob.width * 0.46;
+                        const oHalfH = ob.height * 0.48;
+                        const oHalfD = ob.depth * 0.46;
+
+                        const hitX = Math.abs(px - ox) < (pHalfW + oHalfW);
+                        const hitY = Math.abs(pCenterY - oy) < (pHalfH + oHalfH);
+                        const hitZ = Math.abs(pz - oz) < (pHalfD + oHalfD);
+
+                        if (hitX && hitY && hitZ) {
+                            triggerGameOver();
+                            break;
+                        }
+
+                        if (!ob.passed && oz > pz + oHalfD) {
+                            ob.passed = true;
+                            state.score += 10;
+                        }
+
+                        if (oz > DESPAWN_Z) {
+                            scene.remove(ob.mesh);
+                            obstacles.splice(i, 1);
+                        }
+                    }
+
+                    // Update energy orbs and check collection (measured to runner's torso/center height)
+                    for (let i = energyOrbs.length - 1; i >= 0; i--) {
+                        const orb = energyOrbs[i];
+                        orb.group.position.z += state.speed * dt;
+                        orb.phase += dt * 5.0;
+                        orb.group.position.y = orb.baseY + Math.sin(orb.phase) * 0.22;
+                        orb.group.rotation.y += dt * 3.2;
+                        orb.ring.rotation.x += dt * 2.4;
+
+                        if (!orb.collected) {
+                            const dx = px - orb.group.position.x;
+                            const dy = pCenterY - orb.group.position.y;
+                            const dz = pz - orb.group.position.z;
+                            const distSq = dx * dx + dy * dy + dz * dz;
+
+                            if (distSq < 1.85 * 1.85) {
+                                orb.collected = true;
+                                state.orbs += 1;
+                                state.score += 50;
+                                spawnBurst(
+                                    orb.group.position.x,
+                                    orb.group.position.y,
+                                    orb.group.position.z,
+                                    0xf472b6,
+                                    12
+                                );
+                                scene.remove(orb.group);
+                                energyOrbs.splice(i, 1);
+                                continue;
+                            }
+                        }
+
+                        if (orb.group.position.z > DESPAWN_Z) {
+                            scene.remove(orb.group);
+                            energyOrbs.splice(i, 1);
+                        }
+                    }
+
+                    updateHud();
+                } else if (state.mode === 'MENU') {
+                    // Gentle idle breathing and slow jog animation while on the start menu
+                    playerGroup.position.y = 0;
+                    animateRunnerPose(dt, 0, false);
+                }
+
+                // Update burst particles even during Game Over for dramatic impact
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const pt = particles[i];
+                    pt.life -= dt;
+                    if (pt.life <= 0) {
+                        scene.remove(pt.mesh);
+                        particles.splice(i, 1);
+                        continue;
+                    }
+                    pt.vy -= 18 * dt;
+                    pt.mesh.position.x += pt.vx * dt;
+                    pt.mesh.position.y += pt.vy * dt;
+                    pt.mesh.position.z += pt.vz * dt;
+                    pt.mesh.rotation.x += dt * 8;
+                    pt.mesh.rotation.y += dt * 8;
+                    pt.mesh.scale.setScalar(Math.max(0.05, pt.life * 2));
+                }
+
+                // Update camera position with user-controlled yaw/pitch orbit around runner
+                const focusX = playerGroup.position.x * 0.55;
+                const focusY = Math.max(1.35, (state.playerY + RUNNER_HEIGHT * 0.55) * 0.5 + 0.9);
+                const horizDist = Math.cos(state.camPitch) * state.camDistance;
+                const vertDist = Math.sin(state.camPitch) * state.camDistance;
+
+                let camX = focusX + Math.sin(state.camYaw) * horizDist;
+                let camY = focusY + vertDist;
+                let camZ = Math.cos(state.camYaw) * horizDist;
+
+                if (state.shakeTime > 0) {
+                    state.shakeTime = Math.max(0, state.shakeTime - dt);
+                    const mag = state.shakeTime * 1.4;
+                    camX += (Math.random() - 0.5) * mag;
+                    camY += (Math.random() - 0.5) * mag;
+                }
+
+                camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 12));
+                camera.lookAt(focusX, focusY, -6);
+            }
+
+            /**
+             * Resizes renderer and camera aspect ratio when stage dimensions change.
+             */
+            function handleResize() {
+                if (!renderer || !camera) return;
+                const width = Math.max(stageEl.clientWidth, 1);
+                const height = Math.max(stageEl.clientHeight, 1);
+                camera.aspect = width / height;
+                camera.updateProjectionMatrix();
+                renderer.setSize(width, height, false);
+            }
+
+            // --- Input Event Listeners ---
+
+            // Keyboard controls: WASD / Arrow keys / Space / P / R
+            window.addEventListener('keydown', (e) => {
+                const code = e.code;
+                if (
+                    code === 'ArrowLeft' ||
+                    code === 'ArrowRight' ||
+                    code === 'ArrowUp' ||
+                    code === 'ArrowDown' ||
+                    code === 'Space'
+                ) {
+                    e.preventDefault();
+                }
+
+                if (code === 'ArrowLeft' || code === 'KeyA') {
+                    shiftLane(-1);
+                    setButtonVisual(btnLeft, true);
+                } else if (code === 'ArrowRight' || code === 'KeyD') {
+                    shiftLane(1);
+                    setButtonVisual(btnRight, true);
+                } else if (code === 'Space' || code === 'ArrowUp' || code === 'KeyW') {
+                    if (!e.repeat) {
+                        if (state.mode === 'MENU' || state.mode === 'GAMEOVER') {
+                            startNewGame();
+                        } else {
+                            triggerJump();
+                        }
+                    }
+                    setButtonVisual(btnJump, true);
+                } else if (code === 'KeyP' || code === 'Escape') {
+                    if (!e.repeat && (state.mode === 'PLAYING' || state.mode === 'PAUSED')) {
+                        togglePause();
+                    }
+                } else if (code === 'KeyR') {
+                    if (!e.repeat) {
+                        startNewGame();
+                    }
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                const code = e.code;
+                if (code === 'ArrowLeft' || code === 'KeyA') {
+                    setButtonVisual(btnLeft, false);
+                } else if (code === 'ArrowRight' || code === 'KeyD') {
+                    setButtonVisual(btnRight, false);
+                } else if (code === 'Space' || code === 'ArrowUp' || code === 'KeyW') {
+                    setButtonVisual(btnJump, false);
+                }
+            });
+
+            function setButtonVisual(btn, active) {
+                if (!btn) return;
+                if (active) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            }
+
+            // Mouse drag on canvas to orbit camera angle (mousedown, mousemove, mouseup)
+            canvasEl.addEventListener('mousedown', (e) => {
+                state.isDraggingCamera = true;
+                state.dragLastX = e.clientX;
+                state.dragLastY = e.clientY;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!state.isDraggingCamera) return;
+                const dx = e.clientX - state.dragLastX;
+                const dy = e.clientY - state.dragLastY;
+                state.dragLastX = e.clientX;
+                state.dragLastY = e.clientY;
+
+                state.camYaw -= dx * 0.0065;
+                state.camYaw = Math.max(-0.95, Math.min(0.95, state.camYaw));
+
+                state.camPitch += dy * 0.0055;
+                state.camPitch = Math.max(0.12, Math.min(0.82, state.camPitch));
+            });
+
+            window.addEventListener('mouseup', () => {
+                state.isDraggingCamera = false;
+            });
+
+            // Touch swipe gestures directly on the 3D canvas stage
+            stageEl.addEventListener(
+                'touchstart',
+                (e) => {
+                    if (!e.touches || e.touches.length === 0) return;
+                    state.touchStartX = e.touches[0].clientX;
+                    state.touchStartY = e.touches[0].clientY;
+                    state.touchSwipeHandled = false;
+                },
+                { passive: true }
+            );
+
+            stageEl.addEventListener(
+                'touchmove',
+                (e) => {
+                    if (!e.touches || e.touches.length === 0 || state.touchSwipeHandled) return;
+                    const dx = e.touches[0].clientX - state.touchStartX;
+                    const dy = e.touches[0].clientY - state.touchStartY;
+                    const threshold = 32;
+
+                    if (Math.abs(dx) > threshold && Math.abs(dx) > Math.abs(dy)) {
+                        shiftLane(dx > 0 ? 1 : -1);
+                        state.touchSwipeHandled = true;
+                    } else if (dy < -threshold && Math.abs(dy) > Math.abs(dx)) {
+                        triggerJump();
+                        state.touchSwipeHandled = true;
+                    }
+                },
+                { passive: true }
+            );
+
+            // Bottom touch/arcade pad buttons (pointerdown + click for consistent mouse & touch support)
+            btnLeft.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                setButtonVisual(btnLeft, true);
+                shiftLane(-1);
+            });
+            btnLeft.addEventListener('pointerup', () => setButtonVisual(btnLeft, false));
+            btnLeft.addEventListener('pointerleave', () => setButtonVisual(btnLeft, false));
+            btnLeft.addEventListener('click', () => shiftLane(-1));
+
+            btnRight.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                setButtonVisual(btnRight, true);
+                shiftLane(1);
+            });
+            btnRight.addEventListener('pointerup', () => setButtonVisual(btnRight, false));
+            btnRight.addEventListener('pointerleave', () => setButtonVisual(btnRight, false));
+            btnRight.addEventListener('click', () => shiftLane(1));
+
+            btnJump.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                setButtonVisual(btnJump, true);
+                triggerJump();
+            });
+            btnJump.addEventListener('pointerup', () => setButtonVisual(btnJump, false));
+            btnJump.addEventListener('pointerleave', () => setButtonVisual(btnJump, false));
+            btnJump.addEventListener('click', () => triggerJump());
+
+            // HUD and Modal Action Buttons
+            startActionBtn.addEventListener('click', () => {
+                if (state.mode === 'PAUSED') {
+                    togglePause();
+                } else {
+                    startNewGame();
+                }
+            });
+
+            restartBtn.addEventListener('click', () => {
+                startNewGame();
+            });
+
+            pauseBtn.addEventListener('click', () => {
+                if (state.mode === 'PLAYING' || state.mode === 'PAUSED') {
+                    togglePause();
+                }
+            });
+
+            /**
+             * Computes CRC-32 checksum required for standard ZIP archive headers.
+             */
+            function crc32(bytes) {
+                let crc = 0xffffffff;
+                for (let i = 0; i < bytes.length; i++) {
+                    crc ^= bytes[i];
+                    for (let j = 0; j < 8; j++) {
+                        const mask = -(crc & 1);
+                        crc = (crc >>> 1) ^ (0xedb88320 & mask);
+                    }
+                }
+                return (crc ^ 0xffffffff) >>> 0;
+            }
+
+            /**
+             * Builds a valid uncompressed (STORE) ZIP archive containing index.html
+             * and triggers a browser download.
+             */
+            function downloadGameAsZip() {
+                try {
+                    const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                    const encoder = new TextEncoder();
+                    const fileBytes = encoder.encode(htmlContent);
+                    const nameBytes = encoder.encode('index.html');
+                    const checksum = crc32(fileBytes);
+
+                    // Local file header (30 bytes + filename)
+                    const localHeader = new Uint8Array(30 + nameBytes.length);
+                    const localView = new DataView(localHeader.buffer);
+                    localView.setUint32(0, 0x04034b50, true); // Local file header signature
+                    localView.setUint16(4, 20, true);         // Version needed to extract (2.0)
+                    localView.setUint16(6, 0x0800, true);     // UTF-8 filename flag
+                    localView.setUint16(8, 0, true);          // Compression method: 0 (STORE)
+                    localView.setUint16(10, 0, true);         // File last mod time
+                    localView.setUint16(12, 0x5421, true);     // File last mod date
+                    localView.setUint32(14, checksum, true);  // CRC-32
+                    localView.setUint32(18, fileBytes.length, true); // Compressed size
+                    localView.setUint32(22, fileBytes.length, true); // Uncompressed size
+                    localView.setUint16(26, nameBytes.length, true); // File name length
+                    localView.setUint16(28, 0, true);         // Extra field length
+                    localHeader.set(nameBytes, 30);
+
+                    // Central directory header (46 bytes + filename)
+                    const centralHeader = new Uint8Array(46 + nameBytes.length);
+                    const centralView = new DataView(centralHeader.buffer);
+                    centralView.setUint32(0, 0x02014b50, true); // Central directory signature
+                    centralView.setUint16(4, 20, true);         // Version made by
+                    centralView.setUint16(6, 20, true);         // Version needed to extract
+                    centralView.setUint16(8, 0x0800, true);     // UTF-8 filename flag
+                    centralView.setUint16(10, 0, true);         // Compression method: 0 (STORE)
+                    centralView.setUint16(12, 0, true);         // File last mod time
+                    centralView.setUint16(14, 0x5421, true);     // File last mod date
+                    centralView.setUint32(16, checksum, true);  // CRC-32
+                    centralView.setUint32(20, fileBytes.length, true); // Compressed size
+                    centralView.setUint32(24, fileBytes.length, true); // Uncompressed size
+                    centralView.setUint16(28, nameBytes.length, true); // File name length
+                    centralView.setUint16(30, 0, true);         // Extra field length
+                    centralView.setUint16(32, 0, true);         // File comment length
+                    centralView.setUint16(34, 0, true);         // Disk number start
+                    centralView.setUint16(36, 0, true);         // Internal file attributes
+                    centralView.setUint32(38, 0, true);         // External file attributes
+                    centralView.setUint32(42, 0, true);         // Relative offset of local header
+                    centralHeader.set(nameBytes, 46);
+
+                    // End of central directory record (22 bytes)
+                    const centralOffset = localHeader.length + fileBytes.length;
+                    const eocd = new Uint8Array(22);
+                    const eocdView = new DataView(eocd.buffer);
+                    eocdView.setUint32(0, 0x06054b50, true);  // EOCD signature
+                    eocdView.setUint16(4, 0, true);          // Number of this disk
+                    eocdView.setUint16(6, 0, true);          // Disk where central directory starts
+                    eocdView.setUint16(8, 1, true);          // Entries on this disk
+                    eocdView.setUint16(10, 1, true);         // Total entries
+                    eocdView.setUint32(12, centralHeader.length, true); // Size of central directory
+                    eocdView.setUint32(16, centralOffset, true); // Offset of central directory
+                    eocdView.setUint16(20, 0, true);         // Comment length
+
+                    const zipBlob = new Blob([localHeader, fileBytes, centralHeader, eocd], {
+                        type: 'application/zip'
+                    });
+                    const url = URL.createObjectURL(zipBlob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'neon-hover-runner-3d.zip';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                    statusToastEl.textContent = 'ZIP fayl yuklab olindi: neon-hover-runner-3d.zip';
+                } catch (err) {
+                    statusToastEl.textContent = 'ZIP yaratishda xatolik: ' + err.message;
+                }
+            }
+
+            if (zipBtn) {
+                zipBtn.addEventListener('click', downloadGameAsZip);
+            }
+
+            window.addEventListener('resize', handleResize);
+
+            // --- Animation Loop ---
+            let lastFrameTime = 0;
+
+            function animateLoop(now) {
+                requestAnimationFrame(animateLoop);
+
+                if (!lastFrameTime) {
+                    lastFrameTime = now;
+                }
+                const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+                lastFrameTime = now;
+
+                try {
+                    if (state.mode !== 'PAUSED') {
+                        updateSimulation(dt);
+                    }
+                    if (renderer && scene && camera) {
+                        renderer.render(scene, camera);
+                    }
+                } catch (err) {
+                    statusToastEl.textContent = 'Render warning: ' + err.message;
+                }
+            }
+
+            // Start after window load as required
+            window.onload = function () {
+                try {
+                    initThree();
+                    handleResize();
+                    requestAnimationFrame(animateLoop);
+                } catch (err) {
+                    statusToastEl.textContent = 'Failed to initialize 3D engine: ' + err.message;
+                }
+            };
+        })();
+    </script>
+
+</body></html>
